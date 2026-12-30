@@ -5,6 +5,7 @@ import { useFilter } from "../context/FilterContext";
 import {
   getPlatformBadgeColor,
   getPlatformLabel,
+  normalizePlatform,
   type PlatformFilter,
 } from "../types/recruit";
 import Loading from "../components/Loading";
@@ -27,10 +28,11 @@ export default function RecruitList() {
   const filteredRecruits = useMemo(() => {
     const normalizedQuery = searchTerm.trim().toLowerCase();
     return recruits.filter((item) => {
+      const normalizedPlatform = normalizePlatform(item.platform);
       const matchesPlatform =
         platformFilter === "All" ||
-        item.platform === platformFilter ||
-        item.platform === "Cross";
+        normalizedPlatform === platformFilter ||
+        normalizedPlatform === "Cross";
       const matchesSearch =
         !normalizedQuery ||
         item.title.toLowerCase().includes(normalizedQuery) ||

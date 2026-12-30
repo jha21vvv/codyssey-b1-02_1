@@ -1,8 +1,8 @@
 import { useEffect, useId, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { supabase } from "../lib/supabase";
 import { useRecruitDetail } from "../hooks/useRecruitDetail";
+import { useRecruitMutations } from "../hooks/useRecruitMutations";
 import {
   normalizePlatform,
   type RecruitFormErrors,
@@ -20,6 +20,13 @@ const PLATFORM_OPTIONS = [
   { label: "전체 (Cross-Platform)", value: "Cross" },
 ];
 
+const INITIAL_FORM_VALUES: RecruitFormValues = {
+  title: "",
+  platform: "Android",
+  reward: "",
+  content: "",
+};
+
 export default function RecruitFormPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -32,18 +39,18 @@ export default function RecruitFormPage() {
     error: detailError,
     refetch,
   } = useRecruitDetail(isEdit ? id : undefined);
+  const { submitting, createRecruit, updateRecruit } = useRecruitMutations();
 
-  const [formData, setFormData] = useState<RecruitFormValues>({
-    title: "",
-    platform: "Android",
-    reward: "",
-    content: "",
-  });
+  const [formData, setFormData] = useState<RecruitFormValues>(INITIAL_FORM_VALUES);
   const [errors, setErrors] = useState<RecruitFormErrors>({});
-  const [submitting, setSubmitting] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!isEdit || !recruit) return;
+    if (!isEdit) {
+      setFormData(INITIAL_FORM_VALUES);
+      setErrors({});
+      return;
+    }
+    if (!recruit) return;
     setFormData({
       title: recruit.title || "",
       platform: normalizePlatform(recruit.platform),
@@ -91,41 +98,18 @@ export default function RecruitFormPage() {
     if (!validate()) return;
 
     try {
-      setSubmitting(true);
-
       if (isEdit && id) {
-        const { error } = await supabase
-          .from("recruits")
-          .update({
-            title: formData.title.trim(),
-            platform: formData.platform,
-            reward: formData.reward.trim(),
-            content: formData.content.trim(),
-          })
-          .eq("id", id);
-
-        if (error) throw error;
+        await updateRecruit(id, formData);
         alert("공고가 성공적으로 수정되었습니다.");
         navigate(`/recruits/${id}`);
       } else {
-        const { error } = await supabase.from("recruits").insert([
-          {
-            title: formData.title.trim(),
-            platform: formData.platform,
-            reward: formData.reward.trim(),
-            content: formData.content.trim(),
-          },
-        ]);
-
-        if (error) throw error;
+        await createRecruit(formData);
         alert("공고가 성공적으로 등록되었습니다.");
         navigate("/recruits");
       }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "저장에 실패했습니다.";
       alert("저장 실패: " + message);
-    } finally {
-      setSubmitting(false);
     }
   };
 

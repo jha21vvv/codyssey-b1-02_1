@@ -56,9 +56,13 @@ codyssey-b1-02_1/
 │   ├── context/
 │   │   └── FilterContext.tsx     # 플랫폼 탭 및 검색어 전역 상태 관리
 │   ├── hooks/
-│   │   └── useRecruits.ts        # Supabase 공고 목록 조회 및 재요청 커스텀 훅
+│   │   ├── useRecruits.ts        # Supabase 공고 목록 조회 및 재요청 커스텀 훅
+│   │   ├── useRecruitDetail.ts   # Supabase 공고 단건 상세 조회 커스텀 훅
+│   │   └── useRecruitMutations.ts # Supabase 공고 등록·수정·삭제 커스텀 훅 (.select().single() 검증)
 │   ├── lib/
 │   │   └── supabase.ts           # Supabase 클라이언트 초기화 인스턴스
+│   ├── types/
+│   │   └── recruit.ts            # Recruit 도메인 타입 및 플랫폼 정규화 헬퍼
 │   ├── pages/                    # 라우팅 페이지 컴포넌트
 │   │   ├── Home.tsx              # 메인 랜딩 페이지
 │   │   ├── NotFound.tsx          # 404 예외 처리 페이지
@@ -233,7 +237,7 @@ error: "혹시 마트 문이 닫혔나요? (에러)"
 # 비동기 흐름에서 로딩/성공/실패/빈 상태를 React UI로 어떻게 표현했는지 설명할 수 있다.
 - 로딩 (Loading): 데이터를 가져오는 동안 loading: true 또는 loadingDetail: true 상태를 감지하여 스피너나 <Loading message="..."/> 안내 화면을 띄워 사용자에게 통신 중임
 - 성공 (Success): DB 조회가 성공하면 loading: false로 전환하고, setData(recruits) 또는 setFormData(...)를 실행하여 받아온 실제 공고 카드와 입력창 화면을 정상 출력
-- 실패 (Error): 네트워크 끊김이나 DB 에러가 발생하면 try-catch 문의 catch 블록에서 에러를 잡아 setError(err.message) 또는 알림창을 띄우고, 준비해 둔 ErrorState UI나 목록 페이지 강제 이동(navigate)으로 복구 경로를 제공
+- 실패 (Error): 네트워크 끊김이나 DB 에러가 발생하면 try-catch 문의 catch 블록에서 에러를 잡아 setError(err.message)에 담고, 준비해 둔 ErrorState UI와 [다시 시도] 버튼(refetch)으로 복구 경로를 제공
 - 빈 상태 (Empty): 에러는 없지만 검색 결과나 등록된 공고가 0개일 때(recruits.length === 0), 텅 빈 흰 화면 대신 "등록된 공고가 없습니다"라는 전용 Empty State 안내 문구를 표시
 # “하나의 기능”을 만들기 위해 라우팅 → 컴포넌트 → 상태 → 이벤트 → 렌더링이 어떻게 연결되는지 설명할 수 있다.
 - <<<<공고 등록/수정 기능 기준>>>>

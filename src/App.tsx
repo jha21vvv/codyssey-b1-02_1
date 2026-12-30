@@ -20,8 +20,8 @@ export default function App() {
               <Route index element={<Home />} />
               <Route path="recruits" element={<RecruitList />} />
               <Route path="recruits/:id" element={<RecruitDetail />} />
-              <Route path="recruits/new" element={<RecruitFormPage />} />
-              <Route path="recruits/:id/edit" element={<RecruitFormPage />} />
+              <Route path="recruits/new" element={<RecruitFormPage key="new" />} />
+              <Route path="recruits/:id/edit" element={<RecruitFormPage key="edit" />} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>

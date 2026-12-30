@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { supabase } from "../lib/supabase";
 import { useRecruitDetail } from "../hooks/useRecruitDetail";
+import { useRecruitMutations } from "../hooks/useRecruitMutations";
 import { getPlatformBadgeColor, getPlatformLabel } from "../types/recruit";
 import Loading from "../components/Loading";
 import ErrorState from "../components/ErrorState";
@@ -13,22 +13,18 @@ export default function RecruitDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { recruit, loading, error, refetch } = useRecruitDetail(id);
+  const { deleting, deleteRecruit } = useRecruitMutations();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
-  const [deleting, setDeleting] = useState<boolean>(false);
 
   const handleConfirmDelete = async () => {
     if (!id) return;
     try {
-      setDeleting(true);
-      const { error: delErr } = await supabase.from("recruits").delete().eq("id", id);
-      if (delErr) throw delErr;
+      await deleteRecruit(id);
       setIsDeleteModalOpen(false);
       navigate("/recruits");
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "삭제 중 오류가 발생했습니다.";
       alert("삭제 실패: " + message);
-    } finally {
-      setDeleting(false);
     }
   };
 
