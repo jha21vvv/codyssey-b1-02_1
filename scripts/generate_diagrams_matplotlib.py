@@ -378,10 +378,59 @@ def make_05_lazy_and_cicd():
     plt.close(fig)
 
 
+# ----------------------------------------------------------------------
+# 06. 파생 상태(Derived State) 5단계 연쇄 작동 흐름도
+# ----------------------------------------------------------------------
+def make_06_derived_state_comparison():
+    fig, ax = setup_canvas(
+        figsize=(14.0, 7.6),
+        title="06. [Android] 클릭 시 파생 상태(filteredRecruits)가 자동 갱신되는 5단계 흐름",
+        subtitle="사용자의 클릭 1번이 어떤 코드와 React 엔진을 거쳐 화면의 [iOS] 글을 [Android] 글로 바꾸는지 단계별로 보기"
+    )
+
+    # 윗줄: STEP 1 -> STEP 2 -> STEP 3 (좌 -> 우)
+    draw_box(ax, 0.04, 0.54, 0.27, 0.29, "STEP 1. 클릭 전 현재 상태",
+             "• 원본 ① recruits (DB 전체 3개):\n  1.[Android] 가계부 / 2.[iOS] 가계부 / 3.[iOS] 게임\n• 원본 ② platformFilter = 'iOS'\n• 원본 ③ searchTerm = '가계부'\n-> 현재 화면: [ 2.[iOS] 가계부 ] 표시 중",
+             "#F8FAFC", "#64748B", "#0F172A", title_size=10.5, sub_size=8.1)
+
+    draw_box(ax, 0.365, 0.54, 0.27, 0.29, "STEP 2. 사용자 클릭 (트리거!)",
+             "사용자가 [Android] 탭 버튼 클릭!\n\n[작용하는 코드]\nonClick={() => setPlatformFilter('Android')}\n-> 개발자가 적는 코드는 딱 이 1줄뿐!",
+             "#EFF6FF", "#2563EB", "#1E3A8A", title_size=10.5, sub_size=8.3)
+
+    draw_box(ax, 0.69, 0.54, 0.27, 0.29, "STEP 3. 원본 변경 & React 감지",
+             "[작용하는 주체: FilterContext + React]\n• platformFilter: 'iOS' -> 'Android' 변경!\n• React가 원본 변경을 즉시 감지:\n  '어? 필터가 바뀌었네!\n   RecruitList 화면을 다시 계산하자!'",
+             "#F3E8FF", "#7C3AED", "#5B21B6", title_size=10.5, sub_size=8.3)
+
+    # 아랫줄: STEP 4 (우) -> STEP 5 (좌)
+    draw_box(ax, 0.53, 0.16, 0.43, 0.28, "STEP 4. 파생 공식 자동 재실행 (useMemo + .filter)",
+             "[작용하는 코드: recruits.filter(...) 자동 재계산!]\n조건: platform === 'Android' && title.includes('가계부')\n• 1.[Android] 금융 가계부 -> 조건 일치! [통과 O]\n• 2.[iOS] 금융 가계부 -> iOS라서 [탈락 X]\n• 3.[iOS] 강아지 게임 -> iOS/제목 불일치 [탈락 X]",
+             "#FFFBEB", "#D97706", "#92400E", title_size=10.5, sub_size=8.3)
+
+    draw_box(ax, 0.04, 0.16, 0.42, 0.28, "STEP 5. 새 파생 상태 완성 & 화면 자동 교체!",
+             "[결과: filteredRecruits = [ 1.[Android] 금융 가계부 ]]\n• React가 바뀐 결과 배열을 화면에 즉시 렌더링!\n• 옛날 [2.[iOS] 가계부]는 사라지고\n  새 [1.[Android] 가계부] 카드만 화면에 표시 완료!",
+             "#ECFDF5", "#059669", "#065F46", title_size=10.5, sub_size=8.4)
+
+    # 하단 핵심 결론 배너
+    draw_box(ax, 0.04, 0.03, 0.92, 0.085,
+             "핵심: 개발자가 목록 갱신(setFilteredRecruits)을 따로 챙길 필요 없이, STEP 2 -> 3 -> 4 -> 5가 자동 연쇄 작동해 버그가 원천 차단됨!",
+             "", "#0F172A", "#0F172A", "#FFFFFF", title_size=10.2)
+
+    # S자 연쇄 화살표
+    draw_arrow(ax, 0.31, 0.685, 0.365, 0.685, "클릭", "#2563EB", label_offset=(0, 0.03))
+    draw_arrow(ax, 0.635, 0.685, 0.69, 0.685, "상태 변경", "#7C3AED", label_offset=(0, 0.03))
+    draw_arrow(ax, 0.825, 0.54, 0.825, 0.44, "자동 호출", "#D97706", label_offset=(0.055, 0))
+    draw_arrow(ax, 0.53, 0.30, 0.46, 0.30, "새 배열 완성", "#059669", label_offset=(0, 0.035))
+
+    fig.tight_layout()
+    fig.savefig(DIAGRAMS_DIR / "06_derived_state_comparison.png", dpi=180, bbox_inches="tight")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     make_01_system_architecture()
     make_02_data_flow_state()
     make_03_async_ui_lifecycle()
     make_04_crud_feature_cycle()
     make_05_lazy_and_cicd()
-    print(f"총 5개의 고해상도 다이어그램이 생성되었습니다: {DIAGRAMS_DIR}")
+    make_06_derived_state_comparison()
+    print(f"총 6개의 고해상도 다이어그램이 생성되었습니다: {DIAGRAMS_DIR}")
