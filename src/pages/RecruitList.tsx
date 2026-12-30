@@ -2,11 +2,22 @@ import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useRecruits } from "../hooks/useRecruits";
 import { useFilter } from "../context/FilterContext";
+import {
+  getPlatformBadgeColor,
+  getPlatformLabel,
+  type PlatformFilter,
+} from "../types/recruit";
 import Loading from "../components/Loading";
 import ErrorState from "../components/ErrorState";
 import EmptyState from "../components/EmptyState";
 import Badge from "../components/Badge";
 import Input from "../components/Input";
+
+const PLATFORM_TABS: { label: string; value: PlatformFilter }[] = [
+  { label: "전체", value: "All" },
+  { label: "Android", value: "Android" },
+  { label: "iOS", value: "iOS" },
+];
 
 export default function RecruitList() {
   const { data: recruits, loading, error, refetch } = useRecruits();
@@ -14,10 +25,16 @@ export default function RecruitList() {
   const navigate = useNavigate();
 
   const filteredRecruits = useMemo(() => {
-    return (recruits || []).filter((item) => {
-      const matchesPlatform = platformFilter === "All" || item.platform === platformFilter;
-      const matchesSearch = item.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                            item.content?.toLowerCase().includes(searchTerm.toLowerCase());
+    const normalizedQuery = searchTerm.trim().toLowerCase();
+    return recruits.filter((item) => {
+      const matchesPlatform =
+        platformFilter === "All" ||
+        item.platform === platformFilter ||
+        item.platform === "Cross";
+      const matchesSearch =
+        !normalizedQuery ||
+        item.title.toLowerCase().includes(normalizedQuery) ||
+        item.content.toLowerCase().includes(normalizedQuery);
       return matchesPlatform && matchesSearch;
     });
   }, [recruits, platformFilter, searchTerm]);
@@ -25,18 +42,14 @@ export default function RecruitList() {
   if (loading) return <Loading message="테스터 모집 공고를 불러오는 중입니다..." />;
   if (error) return <ErrorState message={error} onRetry={refetch} />;
 
-  const platforms = [
-    { label: "전체", value: "All" },
-    { label: "Android", value: "Android" },
-    { label: "iOS", value: "iOS" }
-  ];
-
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center border-b pb-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">테스터 모집 공고</h1>
-          <p className="text-sm text-gray-500">필터를 통해 원하는 플랫폼의 공고를 빠르게 찾아보세요.</p>
+          <p className="text-sm text-gray-500">
+            필터를 통해 원하는 플랫폼의 공고를 빠르게 찾아보세요.
+          </p>
         </div>
         <Link
           to="/recruits/new"
@@ -49,9 +62,10 @@ export default function RecruitList() {
       {/* 검색 및 필터 UI */}
       <div className="flex flex-col sm:flex-row gap-4 justify-between items-stretch sm:items-center bg-white p-4 rounded-lg border border-gray-200">
         <div className="flex gap-2">
-          {platforms.map((p) => (
+          {PLATFORM_TABS.map((p) => (
             <button
               key={p.value}
+              type="button"
               onClick={() => setPlatformFilter(p.value)}
               className={`px-3 py-1.5 rounded-md text-sm font-medium transition ${
                 platformFilter === p.value
@@ -66,6 +80,7 @@ export default function RecruitList() {
         <div className="w-full sm:w-64">
           <Input
             placeholder="제목이나 내용 검색..."
+            aria-label="공고 검색"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -88,14 +103,16 @@ export default function RecruitList() {
               className="block p-5 bg-white rounded-lg border border-gray-200 hover:border-blue-400 hover:shadow-sm transition"
             >
               <div className="flex justify-between items-start mb-2">
-                <Badge color={item.platform === "iOS" ? "purple" : "green"}>
-                  {item.platform || "전체"}
+                <Badge color={getPlatformBadgeColor(item.platform)}>
+                  {getPlatformLabel(item.platform)}
                 </Badge>
                 <span className="text-xs text-gray-400">
                   {new Date(item.created_at).toLocaleDateString()}
                 </span>
               </div>
-              <h2 className="text-lg font-bold text-gray-900 line-clamp-1 mb-1">{item.title}</h2>
+              <h2 className="text-lg font-bold text-gray-900 line-clamp-1 mb-1">
+                {item.title}
+              </h2>
               <p className="text-sm text-gray-600 line-clamp-2 mb-3">{item.content}</p>
               <div className="text-xs font-semibold text-blue-600">
                 보상: {item.reward || "무료 참여"}

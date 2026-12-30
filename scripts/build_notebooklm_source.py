@@ -11,11 +11,15 @@ OUTPUT_FILE = ROOT_DIR / "study" / "NOTEBOOKLM_FULL_SOURCE.txt"
 
 # 통합 대상 핵심 프로덕션 소스 파일 목록 (순서: 진입점 -> 설정/연동 -> 상태/훅 -> 페이지 -> 공통 UI -> 배포)
 SOURCE_FILES = [
+    "tsconfig.app.json",
+    "src/vite-env.d.ts",
+    "src/types/recruit.ts",
     "src/main.tsx",
     "src/App.tsx",
     "src/lib/supabase.ts",
     "src/context/FilterContext.tsx",
     "src/hooks/useRecruits.ts",
+    "src/hooks/useRecruitDetail.ts",
     "src/pages/Home.tsx",
     "src/pages/RecruitList.tsx",
     "src/pages/RecruitDetail.tsx",
